@@ -1,0 +1,69 @@
+// Variables de diseño. Cualquier color, espacio o tamaño de texto sale de aquí.
+
+// Libron solo tiene un archivo Regular y solo se usa en el nombre: no se declaran
+// otros pesos y el navegador no debe inventarlos (`font-synthesis: none`).
+@font-face {
+  font-family: 'Libron';
+  src: url('/fonts/Libron-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  // Colores neutros. Contrastes medidos sobre --color-background (#FAFAF9):
+  // texto 15.6:1 · texto secundario 5.9:1 · borde de controles 3.3:1.
+  --color-background: #fafaf9;
+  // Superficie suave: fondo de la foto mientras carga y respuesta de los controles.
+  --color-surface: #f1f0ee;
+  --color-text: #202020;
+  --color-text-secondary: #5f5f5b;
+  --color-text-hover: #3a3a38;
+  // Filete decorativo (no transmite información).
+  --color-line: #e4e4e0;
+  // Borde de controles y subrayados: visible como límite (3.3:1).
+  --color-line-strong: #8a8a85;
+  --color-on-dark: #fafaf9;
+
+  // Tipografía: Hanken Grotesk para todo; Libron solo en el nombre.
+  --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --font-display: 'Libron', Georgia, serif;
+
+  --text-small: 0.875rem;
+  --text-label: 0.9375rem;
+  --text-body: 1.0625rem;
+  --text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
+  --text-heading: clamp(1.5rem, 1.3rem + 0.8vw, 2rem);
+  --text-name: clamp(2.75rem, 1.6rem + 4.2vw, 5.75rem);
+
+  --line-height-body: 1.6;
+  --line-height-tight: 1.1;
+
+  // Espacios (escala de 4 px)
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-section: clamp(3.5rem, 2.5rem + 3vw, 5.5rem);
+
+  // Maquetación: una columna contenida y centrada.
+  --page-max-width: 68rem;
+  --page-gutter: clamp(1.25rem, 0.5rem + 3vw, 2.5rem);
+  // Columna lateral («carril») desde tableta: en la presentación la ocupa la foto y en
+  // el resto de secciones el título. Todo el contenido arranca en la misma vertical.
+  --rail: clamp(10rem, 5rem + 9vw, 14.5rem);
+  --rail-gap: clamp(1.5rem, 0.5rem + 3vw, 3.5rem);
+
+  // Formas
+  --radius-small: 4px;
+  --radius-medium: 8px;
+
+  // Movimiento: respuestas cortas en controles, algo más largas en cambios de contenido.
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --duration-short: 180ms;
+  --duration-medium: 300ms;
+  --duration-long: 450ms;
+}

@@ -1,0 +1,221 @@
+// Estilos globales: reinicio mínimo, tipografía base y piezas compartidas.
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  // Deja un poco de aire sobre la sección al saltar a ella.
+  scroll-padding-top: var(--space-5);
+  scrollbar-color: var(--color-line-strong) var(--color-background);
+}
+
+// Desplazamiento nativo del navegador al seguir un enlace interno; nada de librerías.
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-background);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--line-height-body);
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-weight: 600;
+  line-height: var(--line-height-tight);
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+::selection {
+  background: #202020;
+  color: var(--color-on-dark);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-text);
+  outline-offset: 3px;
+  border-radius: var(--radius-small);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+// Contenedor común de todas las secciones.
+.page-container {
+  width: 100%;
+  max-width: var(--page-max-width);
+  margin-inline: auto;
+  padding-inline: var(--page-gutter);
+}
+
+.section-heading {
+  font-size: var(--text-heading);
+}
+
+// Rejilla de sección: título en el carril y contenido a su derecha (desde tableta).
+// En móvil, una sola columna.
+.rail-layout {
+  display: grid;
+  gap: var(--space-4);
+
+  @media (min-width: 48rem) {
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: var(--rail-gap);
+  }
+}
+
+// Enlaces con forma de botón. Son enlaces (navegan o descargan), no <button>.
+.action-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-5);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-medium);
+  font-size: var(--text-label);
+  font-weight: 500;
+  line-height: 1.2;
+  text-decoration: none;
+  transition:
+    background-color var(--duration-short) ease,
+    color var(--duration-short) ease,
+    border-color var(--duration-short) ease,
+    transform var(--duration-short) var(--ease-out);
+
+  &:active {
+    transform: translateY(1px);
+  }
+
+  &--primary {
+    background: var(--color-text);
+    color: var(--color-on-dark);
+
+    &:hover {
+      background: var(--color-text-hover);
+      border-color: var(--color-text-hover);
+    }
+  }
+
+  &--secondary {
+    border-color: var(--color-line-strong);
+    background: transparent;
+
+    &:hover {
+      border-color: var(--color-text);
+      background: var(--color-surface);
+    }
+  }
+}
+
+// La flecha de un enlace externo se adelanta un poco al pasar o enfocar.
+.link-arrow {
+  display: inline-block;
+  transition: transform var(--duration-short) var(--ease-out);
+
+  a:hover > &,
+  a:focus-visible > & {
+    transform: translate(2px, -2px);
+  }
+}
+
+// Enlace de texto: el subrayado gris pasa a tinta y se separa un poco al pasar o enfocar.
+.text-link {
+  text-decoration-line: underline;
+  text-decoration-color: var(--color-line-strong);
+  transition:
+    text-decoration-color var(--duration-short) ease,
+    text-underline-offset var(--duration-short) var(--ease-out);
+
+  &:hover,
+  &:focus-visible {
+    text-decoration-color: var(--color-text);
+    text-underline-offset: 0.35em;
+  }
+}
+
+// Aparición al entrar en pantalla (directiva v-reveal). La clase `reveal` solo la pone
+// JavaScript cuando puede animar y el elemento aún no se ve: sin JS, con movimiento
+// reducido o si ya está en pantalla al cargar, todo es visible desde el principio.
+.reveal {
+  transition:
+    opacity var(--duration-long) var(--ease-out),
+    transform var(--duration-long) var(--ease-out);
+
+  &:not(.is-revealed) {
+    opacity: 0;
+    transform: translateY(0.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
