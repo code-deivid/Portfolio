@@ -25,21 +25,21 @@ Trabajo real con Vue 3 y TypeScript, mostrado con capturas de las webs publicada
 - Sin cabecera ni menú de navegación, tampoco flotante: las acciones (ver proyectos, descargar CV, contactar) están en la presentación y el contacto.
 - Proyectos en una galería horizontal centrada, sin reproducción automática ni rotación infinita; ficha con nombre, una frase, tecnologías y «Visitar web ↗». Sin párrafos de funciones ni relato de coolfont.org en la ficha visible.
 - Textos de la presentación, perfil, proyectos, IA y contacto dados por el usuario el 2026-12-04; no se amplían.
-- Exactamente tres proyectos, desarrollados íntegramente por David: WeLoveFonts, Casa Fidel y Carrefour Alfafar. Un único enlace externo por proyecto («Visitar web ↗»); sin botones a GitHub.
+- Proyectos actuales (la galería admite cualquier cantidad), desarrollados íntegramente por David: WeLoveFonts, Casa Fidel y Carrefour Alfafar. Un único enlace externo por proyecto («Visitar web ↗»); sin botones a GitHub.
 - Carrefour Alfafar es un proyecto personal no oficial: siempre «Proyecto personal · No oficial», sin sugerir encargo ni relación comercial.
 - WeLoveFonts nace de la idea de mejorar la presentación de herramientas como coolfont.org; coolfont.org no es un proyecto de David.
-- Sin analítica, cookies ni formularios externos.
+- Sin analítica ni cookies. El contacto incluye un formulario (Email, Asunto, Mensaje) que envía con fetch a Web3Forms, aprobado por el usuario el 2026-12-04; la clave es pública por diseño del servicio. Nada de avisos técnicos en la interfaz.
 - Los datos personales viven en un archivo tipado; un dato ausente oculta su elemento (nada de enlaces «#» ni textos «pendiente»).
 - Identificadores en inglés, contenido visible en español.
 
 ## Brand Commitments
 - Nombre visible: David Mejías. Identidad textual: code-deivid.
 - Tono natural, en primera persona, sin lenguaje de agencia ni afirmaciones grandilocuentes.
-- Dirección visual actual fijada por el usuario el 2026-12-04 (segunda revisión): web personal minimalista, contemporánea y compacta donde los proyectos son lo principal; viva con movimiento discreto. Fondo blanco roto neutro #FAFAF9, texto #202020, secundarios con contraste suficiente; sin terracota recurrente. Hanken Grotesk como tipografía principal; Libron solo en el nombre. Pocos separadores y huecos contenidos. Sin tarjetas, decoraciones ni texto añadido. Estructura: presentación compacta, proyectos (galería centrada con el activo en el centro), perfil y conocimientos, contacto («¿Hablamos?»).
+- Dirección visual actual fijada por el usuario el 2026-12-04 (segunda revisión): web personal minimalista, contemporánea y compacta donde los proyectos son lo principal; viva con movimiento discreto. Fondo blanco roto neutro #FAFAF9, texto #202020, secundarios con contraste suficiente; sin terracota recurrente. Hanken Grotesk como tipografía principal; Libron solo en el nombre. Pocos separadores y huecos contenidos. Sin tarjetas, decoraciones ni texto añadido. Estructura (2026-12-04): presentación, perfil y conocimientos, proyectos (galería centrada, sin contador visual) y contacto («¿Hablamos?» con alternativas y formulario).
 
 ## Evidence on Hand
 - Fotografía real: `public/images/foto-perfil.webp` (1086×1448).
-- CV real en PDF: `src/assets/cv/cv-david-mejias.pdf` (copiado del Escritorio con aprobación del usuario; incluye teléfono, fecha de nacimiento y ciudad). Es la versión anterior: el CV actualizado solo existe como `CV.png`/`CV.psd` en el Escritorio.
+- CV real en PDF: `src/assets/cv/cv-david-mejias.pdf`, generado el 2026-12-04 a partir de `CV.png` (A4, 300 ppp, imagen sin recomprimir) con autorización del usuario. PDF basado en imagen; incluye teléfono, fecha de nacimiento y ciudad tal como aparecen en el CV.
 - Contacto verificado en el CV: correo davidredi2001@gmail.com y GitHub https://github.com/code-deivid. No hay LinkedIn verificado.
 - Capturas reales de las tres webs publicadas (1440×900, tomadas el 2026-12-03) en `public/images/projects/`.
 - No existen testimonios, clientes, cifras ni años de experiencia que mostrar: no se inventan.

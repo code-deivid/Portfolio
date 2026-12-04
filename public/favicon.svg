@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 334.371 334.401">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="-18 -18 370.371 370.401">
   <defs>
     <style>
       .cls-1{fill:none;stroke:#bdbdbd;stroke-width:67;stroke-miterlimit:10}
@@ -7,7 +7,6 @@
       .cls-3{fill:none;stroke:#bdbdbd;stroke-width:30;stroke-linecap:round;stroke-miterlimit:10}
     </style>
   </defs>
-  <title>Untitled-1</title>
   <g id="Layer_2" data-name="Layer 2">
     <path d="M33.5 33.5 L165.2 33.5 C187.567 33.5 209.564 39.207 229.11 50.082 L232.809 52.14 C325.346 103.626 323.052 237.502 228.806 285.788 L227.53 286.441 C208.98 295.945 188.436 300.901 167.593 300.901 L33.5 300.901 Z" class="cls-1"/>
   </g>

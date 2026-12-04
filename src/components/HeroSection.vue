@@ -9,15 +9,13 @@ const photoSrcset = computed(() =>
 
 <template>
   <section id="inicio" class="hero page-container" aria-labelledby="hero-title">
-    <h1 id="hero-title" class="hero__name hero__enter">{{ profile.name }}</h1>
-
     <!-- Foto principal: sin carga diferida y con prioridad alta, es lo primero que se ve. -->
     <div class="hero__photo-frame hero__enter hero__enter--photo">
       <img
         class="hero__photo"
         :src="profile.photo.src"
         :srcset="photoSrcset"
-        sizes="(min-width: 48rem) 22rem, 11rem"
+        sizes="(min-width: 48rem) 15rem, 9rem"
         :width="profile.photo.width"
         :height="profile.photo.height"
         :alt="profile.photo.alt"
@@ -26,7 +24,10 @@ const photoSrcset = computed(() =>
       />
     </div>
 
+    <!-- Nombre, rol, frase y acciones forman un solo bloque: en escritorio se centra en
+         vertical respecto a la foto; en móvil va debajo de ella, centrado. -->
     <div class="hero__body">
+      <h1 id="hero-title" class="hero__name hero__enter">{{ profile.name }}</h1>
       <p class="hero__role hero__enter" style="--enter-delay: 80ms">
         {{ profile.role }}
         <span class="hero__location">{{ profile.location }}</span>
@@ -49,57 +50,59 @@ const photoSrcset = computed(() =>
 </template>
 
 <style scoped lang="scss">
-// Foto y nombre comparten la línea inferior: el nombre «se apoya» en la foto.
-// Debajo, el texto arranca en la misma vertical que el nombre; desde tableta esa vertical
-// es la del contenido de todas las secciones (la foto ocupa el carril).
+// Móvil: foto centrada y, debajo, el bloque de texto también centrado.
+// Desde tableta: la foto ocupa el carril y el bloque de texto se centra en vertical
+// respecto a ella (align-items: center, sin márgenes compensatorios).
 .hero {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  grid-template-areas:
-    'photo name'
-    'body body';
-  align-items: end;
-  gap: var(--space-5) var(--space-4);
-  padding-block: clamp(2.5rem, 1.5rem + 4vw, 5.5rem) var(--space-section);
+  justify-items: center;
+  gap: var(--space-5);
+  padding-block: clamp(2rem, 1rem + 4vw, 5rem) var(--space-section);
+  text-align: center;
 
   @media (min-width: 48rem) {
     grid-template-columns: var(--rail) minmax(0, 1fr);
-    grid-template-areas:
-      'photo name'
-      '. body';
+    align-items: center;
+    justify-items: start;
     column-gap: var(--rail-gap);
-    row-gap: var(--space-5);
+    text-align: start;
+  }
+}
+
+.hero__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  @media (min-width: 48rem) {
+    align-items: flex-start;
   }
 }
 
 // Libron solo aquí: el nombre es el único texto con la fuente de autor.
 .hero__name {
-  grid-area: name;
-  // La línea de base queda casi a ras del borde inferior de la foto.
-  margin-bottom: -0.12em;
+  margin-bottom: var(--space-4);
   font-family: var(--font-display);
   font-size: var(--text-name);
   font-weight: 400;
   font-synthesis: none;
-  line-height: 0.95;
+  line-height: 1;
   letter-spacing: -0.025em;
-}
-
-.hero__body {
-  grid-area: body;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
 }
 
 .hero__role {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
+  justify-content: center;
   gap: 0 var(--space-3);
   font-size: var(--text-lead);
   font-weight: 600;
   letter-spacing: -0.01em;
+
+  @media (min-width: 48rem) {
+    justify-content: flex-start;
+  }
 }
 
 .hero__location {
@@ -119,6 +122,7 @@ const photoSrcset = computed(() =>
 .hero__actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-3);
   margin-top: var(--space-5);
 }
@@ -127,10 +131,9 @@ const photoSrcset = computed(() =>
 // forma proporcional dentro de un marco 4:5 y se desplaza para centrar la cara,
 // sin techo ni teclado.
 .hero__photo-frame {
-  grid-area: photo;
   position: relative;
   overflow: hidden;
-  width: clamp(5.5rem, 3.5rem + 9vw, 7.5rem);
+  width: clamp(7rem, 4.5rem + 12vw, 9rem);
   aspect-ratio: 4 / 5;
   border-radius: var(--radius-medium);
   background: var(--color-surface);

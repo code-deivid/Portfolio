@@ -10,8 +10,11 @@ import { vReveal } from '@/directives/reveal'
  *
  * Formas de cambiar de proyecto: pulsar una captura lateral, los botones anterior y
  * siguiente, las flechas del teclado (solo con el foco dentro de la galería) o deslizar
- * en el móvil; el desplazamiento es nativo con scroll-snap y, al detenerse, la captura
- * centrada pasa a ser la activa. Sin reproducción automática ni vuelta infinita.
+ * en el móvil (desplazamiento nativo con scroll-snap: al detenerse, la captura centrada pasa
+ * a ser la activa). Sin reproducción automática ni vuelta infinita.
+ *
+ * Recursos: una sola animación de desplazamiento a la vez (`scrollAnimation`), un único
+ * temporizador de asentamiento y un ResizeObserver; todos se cancelan al desmontar.
  */
 
 const props = defineProps<{ projects: Project[] }>()
@@ -42,13 +45,57 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches
 }
 
-/** Desplaza la pista para dejar la captura indicada en el centro del contenedor. */
+let scrollAnimation = 0
+
+/** Detiene la animación de desplazamiento en curso y devuelve el encaje a la pista. */
+function stopScrollAnimation() {
+  if (!scrollAnimation) return
+  cancelAnimationFrame(scrollAnimation)
+  scrollAnimation = 0
+  if (trackElement.value) trackElement.value.style.scrollSnapType = ''
+}
+
+/**
+ * Desplaza la pista para dejar la captura indicada en el centro del contenedor.
+ *
+ * El movimiento suave es una animación propia (450 ms, salida suave) y no
+ * `scrollTo({ behavior: 'smooth' })`: Chrome cancela ese desplazamiento nativo cuando
+ * cambia el estilo de la ficha o del nombre mientras la galería está en pantalla.
+ * Durante la animación el encaje queda en pausa para que no compita con ella.
+ */
 function centerSlide(index: number, behavior: ScrollBehavior) {
   const track = trackElement.value
   const slide = slideElements[index]
   if (!track || !slide) return
-  const left = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2
-  track.scrollTo({ left, behavior })
+  const maxLeft = track.scrollWidth - track.clientWidth
+  const target = Math.min(
+    Math.max(slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2, 0),
+    maxLeft,
+  )
+
+  stopScrollAnimation()
+  const start = track.scrollLeft
+  const distance = target - start
+  if (behavior !== 'smooth' || Math.abs(distance) < 1) {
+    track.scrollLeft = target
+    return
+  }
+
+  track.style.scrollSnapType = 'none'
+  const startTime = performance.now()
+  const duration = 450
+  const step = (now: number) => {
+    const progress = Math.min((now - startTime) / duration, 1)
+    const eased = 1 - Math.pow(1 - progress, 4)
+    track.scrollLeft = start + distance * eased
+    if (progress < 1) {
+      scrollAnimation = requestAnimationFrame(step)
+    } else {
+      scrollAnimation = 0
+      track.style.scrollSnapType = ''
+    }
+  }
+  scrollAnimation = requestAnimationFrame(step)
 }
 
 // Si el foco estaba dentro de la galería y su elemento desaparece (la captura pulsada
@@ -69,7 +116,10 @@ function setActiveProject(index: number) {
   nextTick(() => {
     const focused = document.activeElement
     const focusWasLost =
-      !focused || focused === document.body || !galleryElement.value?.contains(focused)
+      !focused ||
+      focused === document.body ||
+      !galleryElement.value?.contains(focused) ||
+      Boolean(focused.closest('[inert]'))
     if (focusWasLost && galleryHadFocus) detailHeadings[index]?.focus({ preventScroll: true })
   })
 }
@@ -105,9 +155,18 @@ function findCenteredSlide(): number {
 function handleTrackScroll() {
   window.clearTimeout(scrollSettleTimer)
   scrollSettleTimer = window.setTimeout(() => {
+    // Durante una animación propia el proyecto ya está decidido: si el navegador va lento y
+    // entre dos fotogramas pasan más de 120 ms, no se elige una captura intermedia.
+    if (scrollAnimation) return
     galleryHadFocus = Boolean(galleryElement.value?.contains(document.activeElement))
     setActiveProject(findCenteredSlide())
   }, 120)
+}
+
+// La rueda solo interrumpe el movimiento si desplaza en horizontal: recorrer la página en
+// vertical con el puntero sobre la galería no debe cortar la transición.
+function handleTrackWheel(event: WheelEvent) {
+  if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) stopScrollAnimation()
 }
 
 // Las flechas solo actúan con el foco dentro de la galería (el evento nace aquí).
@@ -137,6 +196,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   resizeObserver?.disconnect()
   window.clearTimeout(scrollSettleTimer)
+  stopScrollAnimation()
 })
 </script>
 
@@ -147,10 +207,7 @@ onBeforeUnmount(() => {
     class="projects page-container"
     aria-labelledby="projects-title"
   >
-    <header class="projects__header rail-layout">
-      <h2 id="projects-title" v-reveal class="section-heading">Proyectos</h2>
-      <p v-reveal class="projects__intro">Webs publicadas, desarrolladas íntegramente por mí.</p>
-    </header>
+    <h2 id="projects-title" v-reveal class="projects__title section-heading">Proyectos</h2>
 
     <div
       ref="galleryElement"
@@ -162,7 +219,13 @@ onBeforeUnmount(() => {
       @keydown="handleKeydown"
     >
       <!-- Capturas: la activa en el centro; las laterales son botones que la seleccionan. -->
-      <div ref="trackElement" class="gallery__track" @scroll.passive="handleTrackScroll">
+      <div
+        ref="trackElement"
+        class="gallery__track"
+        @scroll.passive="handleTrackScroll"
+        @touchstart.passive="stopScrollAnimation"
+        @wheel.passive="handleTrackWheel"
+      >
         <div
           v-for="(project, index) in projects"
           :key="project.id"
@@ -191,10 +254,12 @@ onBeforeUnmount(() => {
               loading="lazy"
               decoding="async"
             />
+            <!-- Siempre presente (la activa lo desactiva con `inert`): insertar un botón
+                 dentro de la pista anula en Chrome el desplazamiento suave en curso. -->
             <button
-              v-if="index !== activeIndex"
               type="button"
               class="gallery__select"
+              :inert="index === activeIndex"
               @click="selectProject(index)"
             >
               <span class="visually-hidden">Mostrar {{ project.name }}</span>
@@ -203,71 +268,80 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- Ficha del proyecto activo, con las flechas a ambos lados del nombre. -->
-      <div class="gallery__info">
-        <template v-if="hasSeveralProjects">
-          <button
-            type="button"
-            class="gallery__arrow gallery__arrow--previous"
-            aria-label="Proyecto anterior"
-            :aria-disabled="isFirstActive"
-            @click="!isFirstActive && selectProject(activeIndex - 1)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="M14.5 6 8.5 12l6 6" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="gallery__arrow gallery__arrow--next"
-            aria-label="Proyecto siguiente"
-            :aria-disabled="isLastActive"
-            @click="!isLastActive && selectProject(activeIndex + 1)"
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-              <path d="m9.5 6 6 6-6 6" />
-            </svg>
-          </button>
-        </template>
+      <!-- Navegación compacta: anterior · nombre · siguiente. Los nombres están apilados en
+           la misma celda, así el hueco mide lo que el más largo y las flechas no saltan. -->
+      <div class="gallery__nav">
+        <button
+          v-if="hasSeveralProjects"
+          type="button"
+          class="gallery__arrow"
+          aria-label="Proyecto anterior"
+          :aria-disabled="isFirstActive"
+          @click="!isFirstActive && selectProject(activeIndex - 1)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M14.5 6 8.5 12l6 6" />
+          </svg>
+        </button>
 
-        <!-- Fichas apiladas en la misma celda: la altura es la de la más larga y no salta
-             al cambiar. Las inactivas son `inert`: ni se ven, ni se leen, ni reciben foco. -->
-        <div class="gallery__details" :data-direction="direction">
-          <article
+        <div class="gallery__names" :data-direction="direction">
+          <h3
             v-for="(project, index) in projects"
+            :id="`project-${project.id}`"
             :key="project.id"
-            class="gallery__detail"
+            :ref="(element) => (detailHeadings[index] = element as HTMLElement | null)"
+            class="gallery__name"
             :class="{ 'is-active': index === activeIndex }"
-            :inert="index !== activeIndex"
-            :aria-labelledby="`project-${project.id}`"
+            :aria-hidden="index !== activeIndex"
+            tabindex="-1"
           >
-            <h3
-              :id="`project-${project.id}`"
-              :ref="(element) => (detailHeadings[index] = element as HTMLElement | null)"
-              class="gallery__name"
-              tabindex="-1"
-            >
-              {{ project.name }}
-            </h3>
-            <p class="gallery__description">{{ project.description }}</p>
-            <p v-if="project.notice" class="gallery__notice">
-              {{ project.notice
-              }}<template v-if="project.noticeDetail">. {{ project.noticeDetail }}</template>
-            </p>
-            <p class="gallery__meta">
-              <span class="gallery__technologies">
-                <span class="visually-hidden">Tecnologías: </span
-                >{{ project.technologies.join(' · ') }}
-              </span>
-              <a class="gallery__link text-link" :href="project.url" target="_blank" rel="noopener">
-                Visitar web <span class="link-arrow" aria-hidden="true">↗</span>
-                <span class="visually-hidden"
-                  >de {{ project.name }} (se abre en una pestaña nueva)</span
-                >
-              </a>
-            </p>
-          </article>
+            {{ project.name }}
+          </h3>
         </div>
+
+        <button
+          v-if="hasSeveralProjects"
+          type="button"
+          class="gallery__arrow gallery__arrow--next"
+          aria-label="Proyecto siguiente"
+          :aria-disabled="isLastActive"
+          @click="!isLastActive && selectProject(activeIndex + 1)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="m9.5 6 6 6-6 6" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Fichas apiladas en la misma celda: la altura es la de la más larga y no salta
+           al cambiar. Las inactivas son `inert`: ni se ven, ni se leen, ni reciben foco. -->
+      <div class="gallery__details" :data-direction="direction">
+        <article
+          v-for="(project, index) in projects"
+          :key="project.id"
+          class="gallery__detail"
+          :class="{ 'is-active': index === activeIndex }"
+          :inert="index !== activeIndex"
+          :aria-labelledby="`project-${project.id}`"
+        >
+          <p class="gallery__description">{{ project.description }}</p>
+          <p v-if="project.notice" class="gallery__notice">
+            {{ project.notice
+            }}<template v-if="project.noticeDetail">. {{ project.noticeDetail }}</template>
+          </p>
+          <p class="gallery__meta">
+            <span class="gallery__technologies">
+              <span class="visually-hidden">Tecnologías: </span
+              >{{ project.technologies.join(' · ') }}
+            </span>
+            <a class="gallery__link text-link" :href="project.url" target="_blank" rel="noopener">
+              Visitar web <span class="link-arrow" aria-hidden="true">↗</span>
+              <span class="visually-hidden"
+                >de {{ project.name }} (se abre en una pestaña nueva)</span
+              >
+            </a>
+          </p>
+        </article>
       </div>
 
       <p class="visually-hidden" aria-live="polite">{{ announcement }}</p>
@@ -280,12 +354,8 @@ onBeforeUnmount(() => {
   padding-bottom: var(--space-section);
 }
 
-.projects__header {
-  margin-bottom: var(--space-5);
-}
-
-.projects__intro {
-  color: var(--color-text-secondary);
+.projects__title {
+  margin-bottom: var(--space-3);
 }
 
 // La galería es un contenedor centrado de ancho máximo. Todas sus medidas se calculan
@@ -345,11 +415,10 @@ onBeforeUnmount(() => {
 
 .gallery__frame {
   position: relative;
-  // Las laterales se distinguen sobre todo por su tamaño: siguen siendo reconocibles.
-  opacity: 0.9;
+  // Todas las capturas a opacidad completa y con sus colores: la activa se distingue
+  // solo por escala y posición (centrada, con sombra).
   transform: scale(var(--side-scale));
   transition:
-    opacity var(--duration-long) var(--ease-out),
     transform var(--duration-long) var(--ease-out),
     transform-origin var(--duration-long) var(--ease-out);
 
@@ -364,12 +433,10 @@ onBeforeUnmount(() => {
 
   // Al pasar por una lateral se acerca un poco: indica que se puede elegir.
   .gallery__slide:hover:not(.is-active) > & {
-    opacity: 1;
     transform: scale(calc(var(--side-scale) + 0.03));
   }
 
   .is-active > & {
-    opacity: 1;
     transform: none;
   }
 }
@@ -378,8 +445,9 @@ onBeforeUnmount(() => {
 .gallery__screenshot {
   width: 100%;
   border-radius: var(--radius-medium);
-  // Filete casi invisible para separar capturas claras del fondo.
-  outline: 1px solid rgb(32 32 32 / 0.12);
+  // Borde neutro muy sutil: separa del fondo las capturas blancas (WeLoveFonts).
+  outline: 1px solid rgb(32 32 32 / 0.14);
+  outline-offset: -1px;
   transition: box-shadow var(--duration-long) var(--ease-out);
 
   .is-active & {
@@ -396,22 +464,68 @@ onBeforeUnmount(() => {
   border-radius: var(--radius-medium);
   background: none;
   cursor: pointer;
+
+  .is-active & {
+    cursor: default;
+  }
 }
 
-// Ficha centrada; las flechas quedan a ambos lados, a la altura del nombre.
-.gallery__info {
+// Anterior · nombre · siguiente, juntos y centrados. Las flechas miden 44 px.
+.gallery__nav {
   --arrow-size: 2.75rem;
 
-  position: relative;
-  max-width: 36rem;
-  margin: var(--space-4) auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+
+  @media (min-width: 40rem) {
+    gap: var(--space-5);
+  }
+}
+
+// Todos los nombres en la misma celda: el ancho es el del más largo, así las flechas no
+// cambian de sitio. En pantallas estrechas un nombre largo pasa a dos líneas.
+.gallery__names {
+  display: grid;
+  min-width: 0;
+  text-align: center;
+}
+
+.gallery__name {
+  grid-area: 1 / 1;
+  align-self: center;
+  visibility: hidden;
+  opacity: 0;
+  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  letter-spacing: -0.025em;
+  transition:
+    opacity var(--duration-short) ease,
+    visibility 0s linear var(--duration-short);
+
+  &.is-active {
+    visibility: visible;
+    opacity: 1;
+    transition: visibility 0s;
+
+    @media (prefers-reduced-motion: no-preference) {
+      animation: detail-in var(--duration-medium) var(--ease-out) var(--duration-short) both;
+    }
+  }
+
+  [data-direction='backward'] > & {
+    --enter-shift: -0.75rem;
+  }
+
+  &:focus-visible {
+    outline-offset: 4px;
+  }
 }
 
 .gallery__arrow {
-  position: absolute;
-  top: 0;
-  z-index: 1;
   display: grid;
+  flex: none;
   place-items: center;
   width: var(--arrow-size);
   height: var(--arrow-size);
@@ -425,14 +539,6 @@ onBeforeUnmount(() => {
     border-color var(--duration-short) ease,
     opacity var(--duration-short) ease,
     transform var(--duration-short) var(--ease-out);
-
-  &--previous {
-    left: 0;
-  }
-
-  &--next {
-    right: 0;
-  }
 
   svg {
     width: 1.125rem;
@@ -455,7 +561,7 @@ onBeforeUnmount(() => {
   }
 
   // La flecha se adelanta hacia donde lleva, como la de los enlaces externos.
-  &--previous:hover:not([aria-disabled='true']) svg {
+  &:hover:not([aria-disabled='true']) svg {
     transform: translateX(-2px);
   }
 
@@ -471,14 +577,14 @@ onBeforeUnmount(() => {
 
 .gallery__details {
   display: grid;
+  max-width: 36rem;
+  margin-inline: auto;
   text-align: center;
 }
 
 // Todas las fichas ocupan la misma celda; solo la activa es visible. La saliente se funde
 // y la nueva entra desde el lado hacia el que se avanza, cuando la anterior ya ha salido.
 .gallery__detail {
-  --enter-shift: 0.75rem;
-
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
@@ -505,7 +611,7 @@ onBeforeUnmount(() => {
   }
 
   // Móvil: solo existe la ficha activa, así no queda reservado el alto de la más larga
-  // (las capturas y las flechas no se mueven: están encima o al nivel del nombre).
+  // (las capturas y las flechas no se mueven: están encima).
   @media (max-width: 39.99rem) {
     &:not(.is-active) {
       display: none;
@@ -520,26 +626,7 @@ onBeforeUnmount(() => {
 @keyframes detail-in {
   from {
     opacity: 0;
-    transform: translateX(var(--enter-shift));
-  }
-}
-
-// El nombre identifica el proyecto mostrado y deja sitio a las flechas que lo flanquean.
-.gallery__name {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: var(--arrow-size);
-  padding-inline: calc(var(--arrow-size) + var(--space-3));
-  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
-  letter-spacing: -0.025em;
-
-  .gallery--single & {
-    padding-inline: 0;
-  }
-
-  &:focus-visible {
-    outline-offset: 4px;
+    transform: translateX(var(--enter-shift, 0.75rem));
   }
 }
 

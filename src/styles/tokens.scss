@@ -24,6 +24,9 @@
   // Borde de controles y subrayados: visible como límite (3.3:1).
   --color-line-strong: #8a8a85;
   --color-on-dark: #fafaf9;
+  // Formulario: fondo de los campos y color de los errores (7.1:1 sobre el fondo).
+  --color-field: #ffffff;
+  --color-error: #a3261d;
 
   // Tipografía: Hanken Grotesk para todo; Libron solo en el nombre.
   --font-sans: 'Hanken Grotesk Variable', system-ui, sans-serif;

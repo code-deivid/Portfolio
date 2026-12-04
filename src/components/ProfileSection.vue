@@ -55,23 +55,29 @@ const languagesLine = profile.spokenLanguages
 
 <style scoped lang="scss">
 .profile {
-  padding-bottom: var(--space-section);
+  // Algo menos de aire que entre las demás secciones: el bloque termina en un enlace pequeño
+  // («Más herramientas») y el hueco hasta «Proyectos» se percibía mayor.
+  padding-bottom: clamp(2.75rem, 2rem + 3vw, 5rem);
 }
 
 .profile__body {
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
+
+  @media (min-width: 48rem) {
+    gap: var(--space-6);
+  }
 }
 
 .profile__intro {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-1);
   max-width: 40rem;
 }
 
 .profile__about {
-  margin-bottom: var(--space-1);
+  margin-bottom: var(--space-2);
 }
 
 .profile__note {
@@ -82,7 +88,7 @@ const languagesLine = profile.spokenLanguages
 // Composición propia: el enfoque, apilado y grande, frente al índice de grupos.
 .profile__skills {
   display: grid;
-  gap: var(--space-5);
+  gap: var(--space-4);
 
   @media (min-width: 64rem) {
     grid-template-columns: auto minmax(0, 1fr);
@@ -92,18 +98,23 @@ const languagesLine = profile.spokenLanguages
 }
 
 // Vue 3, TypeScript y JavaScript: la escala más alta del bloque, sin explicaciones.
+// En móvil, siempre en una sola fila de tres (rejilla sin salto de línea; tamaño y separación
+// fluidos para que quepan desde 320 px). Desde 64rem, apilados junto a los grupos.
 .profile__focus {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-5);
-  font-size: clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem);
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  column-gap: clamp(0.75rem, 4vw, 1.5rem);
+  // Nunca por encima del nombre del proyecto activo (clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem)).
+  font-size: min(clamp(1.25rem, 1.05rem + 1vw, 1.75rem), clamp(1.375rem, 1.2rem + 0.6vw, 1.75rem));
   font-weight: 600;
   letter-spacing: -0.025em;
   line-height: 1.15;
+  white-space: nowrap;
 
   @media (min-width: 64rem) {
-    flex-direction: column;
-    gap: var(--space-2);
+    grid-template-columns: auto;
+    row-gap: var(--space-2);
   }
 }
 
@@ -111,7 +122,7 @@ const languagesLine = profile.spokenLanguages
 .profile__groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4) var(--space-5);
+  gap: var(--space-3) var(--space-5);
 }
 
 .profile__group {
@@ -122,11 +133,12 @@ const languagesLine = profile.spokenLanguages
 
   dd {
     font-weight: 500;
+    line-height: 1.45;
   }
 }
 
 .profile__more {
-  margin-top: var(--space-4);
+  margin-top: var(--space-2);
 
   summary {
     display: inline-flex;

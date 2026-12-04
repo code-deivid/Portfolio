@@ -47,7 +47,7 @@ export const profile: Profile = {
   location: 'Valencia, España',
   summary: 'Creo interfaces con Vue y TypeScript, con atención al diseño y al detalle.',
   about:
-    'Mi formación en imagen y animación 3D aporta una mirada visual a mi trabajo como desarrollador frontend. Trabajo con Vue y TypeScript y sigo ampliando mis conocimientos de forma autodidacta.',
+    'Mi formación en imagen y animación 3D aporta una mirada visual al desarrollo frontend. Trabajo con Vue y TypeScript y sigo aprendiendo de forma autodidacta.',
   // «Intermedio» tal como figura en el CV: sin convertirlo en un nivel certificado.
   spokenLanguages: [
     { name: 'Castellano', level: 'Nativo' },

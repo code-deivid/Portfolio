@@ -79,7 +79,7 @@ button {
 }
 
 ::selection {
-  background: #202020;
+  background: var(--color-text);
   color: var(--color-on-dark);
 }
 
